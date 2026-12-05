@@ -21,6 +21,7 @@ const pipeline = [
   ['Answer', 'The agent joins search hits with live progress, and the model answers from those facts only.'],
 ];
 const projects = [
+  { tag: 'Train Jam 2019 · Featured by Meta', title: 'Mountain Men (VR)', body: 'A VR driving game for Oculus Go, built with Mike Morrone in 52 hours on a train to GDC. Meta\'s developer blog featured it for our node-based navigation, which steers the car along a real road instead of a nav mesh, and for UI built into the windshield.', chips: ['Unity', 'C#', 'Oculus Go', 'VR'], link: { href: 'https://developers.meta.com/vr/blog/train-jam-2019-road-to-gdc/', label: 'Read Meta\'s feature →' } },
   { tag: 'Mass Virtual · 2023 to 2026', title: 'Virtual Hangar Classroom', body: 'Architected the real-time multi-user Classroom for an award-winning Air Force training platform, blending local updates with network sync so trainees learn solo or as a group across 7 platforms.', chips: ['C#', 'Unity', 'Mirror', 'gRPC'] },
   { tag: 'Mass Virtual · Operations', title: 'Leadership KPI Platform', body: 'Replaced manual KPI formulas with a Power BI platform linking Jira, Costpoint ERP, and contract data, giving the COO and team managers a live view of estimated vs. actual vs. contracted hours.', chips: ['Power BI', 'Power Query', 'Jira'] },
   { tag: 'Independent · 2026', title: 'Travel Advisor Trip Desk', body: 'An AI trip desk tool built in Claude for a luxury travel agency, with custom skills so the advisor runs her own AI workflows. Phase 1 was showcased to industry peers.', chips: ['Claude', 'Custom skills', 'Workflow design'] },
@@ -102,6 +103,7 @@ const facts = ['Lifelong gamer', 'Golfer', 'Game developer', 'World traveler'];
             <ul class="features">
               {gw2Features.map(([t, d]) => <li><b>{t}</b><span>{d}</span></li>)}
             </ul>
+            <p class="demo-note">Live demo runs from my own machine through Cloudflare, locked down to keep bots out. Happy to walk through it live on a call.</p>
             <p class="honest"><b>How it stays honest:</b> the model never does the math. Agent tools calculate progress in C# and hand back sorted facts, and my API key stays on the server.</p>
             <div class="chips">
               {['.NET 10', 'Microsoft Agent Framework', 'Azure OpenAI', 'Azure AI Search', 'Blazor', 'SQLite'].map((c) => <span class="chip">{c}</span>)}
@@ -124,6 +126,7 @@ const facts = ['Lifelong gamer', 'Golfer', 'Game developer', 'World traveler'];
             <h3>{p.title}</h3>
             <p>{p.body}</p>
             <div class="chips">{p.chips.map((c) => <span class="chip">{c}</span>)}</div>
+            {p.link && <a class="card-link" href={p.link.href} target="_blank" rel="noopener">{p.link.label}</a>}
           </article>
         ))}
       </div>
@@ -340,7 +343,9 @@ const facts = ['Lifelong gamer', 'Golfer', 'Game developer', 'World traveler'];
   .card { border: 1px solid var(--line); border-radius: 18px; padding: 24px; background: var(--card); box-shadow: var(--shadow); transition: border-color .3s, transform .4s var(--ease), box-shadow .4s var(--ease); }
   .card:hover { border-color: var(--line-strong); transform: translateY(-4px); box-shadow: 0 24px 50px -28px rgba(122,30,44,.45); }
   .card p { color: var(--muted); font-size: 15px; }
-  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .grid3 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  .card-link { display: inline-block; margin-top: 14px; font-size: 14px; color: var(--crimson); font-weight: 500; }
+  .demo-note { font-size: 14px; color: var(--crimson); margin: 0 0 14px; }
   @media (max-width: 900px) { .grid3 { grid-template-columns: 1fr; } }
 
   .about { display: grid; grid-template-columns: 340px 1fr; gap: 56px; align-items: center; }
