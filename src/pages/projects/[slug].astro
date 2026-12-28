@@ -6,6 +6,7 @@ import Gallery from '../../components/Gallery.astro';
 import CaseStudy from '../../components/CaseStudy.astro';
 import LostTemple from '../../components/LostTemple.astro';
 import DeskOverview from '../../components/DeskOverview.astro';
+import DeskEngineering from '../../components/DeskEngineering.astro';
 import { projects, gw2Shots, studioShots, deskShots } from '../../data/projects';
 
 export function getStaticPaths() {
@@ -48,6 +49,7 @@ const pageTitle = [title, agency?.client, 'Corey King'].filter(Boolean).join(' Â
     }
     {slug === 'deanas-work-desk' && <DeskOverview />}
     {slug !== 'portal-heist' && <CaseStudy {project} />}
+    {slug === 'deanas-work-desk' && <DeskEngineering />}
     {slug === 'gw2' && <p class="note">The live demo runs on my own machine behind Cloudflare. <a href="mailto:cking@ckinggames.com?subject=Guild%20Wars%202%20demo">Email me for a walkthrough.</a></p>}
     <a class="next" href={`/projects/${next.slug}/`}>
       <div><span class="eyebrow">Next project</span><span class="display">{next.title}</span></div>

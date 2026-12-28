@@ -47,7 +47,10 @@ const principles = [
 ] as const;
 ---
 <section class="overview" aria-labelledby="overview-heading">
-  <h2 id="overview-heading">How it works</h2>
+  <div class="top">
+    <h2 id="overview-heading">How it works</h2>
+    <a class="text-link" href="#under-the-hood">Tech stack and decisions <Icon name="right" size={17}/></a>
+  </div>
   <div class="flow">
     <div class="side">
       <h3>What comes in</h3>
@@ -96,11 +99,12 @@ const principles = [
       </div>
     ))}
   </div>
-  <p class="credit">I direct the design and approve every release. I use Claude to write and test the code.</p>
 </section>
 <style>
   .overview { margin-top: var(--section); }
-  h2 { font-size: clamp(32px, 3.3vw, 52px); margin-bottom: clamp(22px, 2.2vw, 32px); }
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 28px; margin-bottom: clamp(22px, 2.2vw, 32px); }
+  .top .text-link { min-height: 44px; }
+  h2 { font-size: clamp(32px, 3.3vw, 52px); }
   ul { list-style: none; margin: 0; padding: 0; }
   .flow {
     display: grid; grid-template-columns: 1fr auto minmax(300px, 1.2fr) auto 1fr; align-items: center; gap: clamp(14px, 2vw, 30px);
@@ -161,7 +165,6 @@ const principles = [
   .principles h3 :global(svg) { color: var(--crimson); }
   .principles p { font-size: 16px; line-height: 1.55; color: var(--body); text-wrap: pretty; }
   .principles .tags { font-weight: 600; font-size: 14px; color: var(--teal); margin: 10px 0; }
-  .credit { margin-top: 28px; font-size: 15px; color: var(--muted); }
   @media (max-width: 960px) {
     .flow { grid-template-columns: 1fr; gap: 16px; }
     .arrow { justify-self: center; transform: rotate(90deg); }
