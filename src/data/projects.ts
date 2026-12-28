@@ -43,7 +43,7 @@ export const projects = [
     cover: '/img/work-desk/cover.webp',
     summary: 'I built a trip planner for King Travel Design that helps Deana prepare for calls, compare hotels and draft proposals.',
     intro: 'I built a workspace for Deana King to plan luxury group trips. It tracks 12 stages from the first inquiry to the return home. Before a consultation, Deana can turn the group’s email into a one-page call brief with Claude.',
-    tools: ['Product design', 'Claude', 'Custom skills'],
+    tools: ['Product design', 'JavaScript', 'Claude', 'Custom skills'],
     heading: 'From the first call to a client proposal',
     story: {
       situation: 'After a client call, Deana could spend hours comparing hotels and putting together a proposal. A detail like step-free access could change the entire shortlist.',
