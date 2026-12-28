@@ -36,18 +36,20 @@ export const projects = [
   {
     slug: 'deanas-work-desk',
     title: 'Deana’s Work Desk',
+    client: 'King Travel Design',
+    clientUrl: 'https://kingtraveldesign.com/',
     icon: 'plane',
     category: 'Travel & AI',
-    cover: '/img/deanas-desk.webp',
-    summary: 'A way for my mom to take a travel brief from a client call to a shortlist of places to stay.',
-    intro: 'My mom, Deana, plans luxury trips. She knows her clients and what makes a place special to them. I built her a desk in Claude to help with the hours of research behind those recommendations.',
-    tools: ['Claude', 'Custom skills', 'Product design'],
-    heading: 'From a client call to a shortlist',
+    cover: '/img/work-desk/cover.webp',
+    summary: 'I built a trip planner for King Travel Design that helps Deana prepare for calls, compare hotels and draft proposals.',
+    intro: 'I built a workspace for Deana King to plan luxury group trips. It tracks 12 stages from the first inquiry to the return home. Before a consultation, Deana can turn the group’s email into a one-page call brief with Claude.',
+    tools: ['Product design', 'Claude', 'Custom skills'],
+    heading: 'From the first call to a client proposal',
     story: {
-      situation: 'Mom could spend hours comparing hotels after one client call. A gorgeous view meant little if the guest couldn’t manage the stairs.',
-      task: 'I wanted her to go from a conversation to a few good options without losing the small details or passing sensitive information into the research.',
-      action: 'I built Claude skills she runs herself to research destinations, compare hotels and turn her choices into slides. Payment information stays out of the brief.',
-      result: 'Depending on the trip, she saves minutes to hours per conversation. She even showed the first version to her travel industry peers.',
+      situation: 'After a client call, Deana could spend hours comparing hotels and putting together a proposal. A detail like step-free access could change the entire shortlist.',
+      task: 'I wanted to cut the time Deana spent reworking her notes while keeping her in charge of every recommendation.',
+      action: 'I kept the original inquiry with the trip and built Claude skills for individual tasks. Deana can pull requirements from her notes, draft questions for hotels and turn her selections into a slide deck.',
+      result: 'Depending on the trip, the desk saves Deana minutes to hours per client conversation. She presented the first version to other travel advisors.',
     },
   },
   {
@@ -68,6 +70,24 @@ export const projects = [
     },
   },
 ] as const;
+
+export const deskShots = [
+  {
+    label: 'Trips', src: '/img/work-desk/trips.webp', compact: '/img/work-desk/trips-small.webp',
+    alt: 'King Travel Design trip board with upcoming departures and a new inquiry for the Amalfi Coast.',
+    caption: 'I grouped trips by departure date so Deana can see who leaves next. Each card also shows where the trip stands, from a new inquiry to final preparations.',
+  },
+  {
+    label: 'Trip steps', src: '/img/work-desk/steps.webp', compact: '/img/work-desk/steps-small.webp',
+    alt: 'The first of 12 planning steps with a request for step-free access on an Amalfi Coast group trip.',
+    caption: 'The group wants a sea view and a step-free entrance. I kept the original message beside the checklist so Deana can revisit the exact request before her call.',
+  },
+  {
+    label: 'Assistant', src: '/img/work-desk/assistant.webp', compact: '/img/work-desk/assistant-small.webp',
+    alt: 'The assistant offers call preparation, quote requests and proposal writing.',
+    caption: 'I named each action for the work Deana wants to do. “Prep my call” suggests questions for the group. “Draft a quote request” helps her follow up with a supplier.',
+  },
+];
 
 export const studioShots = [
   {

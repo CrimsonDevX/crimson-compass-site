@@ -26,9 +26,9 @@ const [latest] = (await getCollection('blog', ({ data }) => !data.draft))
         <h2>I love the<br/><em>last 5%.</em></h2>
       </header>
       <div class="words">
-        <p>In Portal Heist, it’s the chime when the sigil clicks into place. In my mom’s travel app, it’s the moment she can show a client what their trip might look like.</p>
+        <p>In Portal Heist, it’s the chime when the sigil clicks into place. At King Travel Design, it’s being able to see a client’s original request right beside the checklist for their trip.</p>
         <p>I studied game development at Columbia College Chicago. At Mass Virtual, I worked my way from software engineer to technical lead on Virtual Hangar, which trains over 30,000 Air Force students a year. I designed the multiplayer classroom so trainees could practice alone and rejoin their group across seven platforms.</p>
-        <p>Lately I’ve been building Portal Heist, helping update my mom’s travel website and getting AI to tell me which of my Guild Wars 2 characters has all my crafting materials. My usual work uniform is a golf shirt or hoodie and a pair of flip-flops.</p>
+        <p>Lately I’ve been building Portal Heist, updating the <a href="https://kingtraveldesign.com/">King Travel Design website</a> and getting AI to tell me which of my Guild Wars 2 characters has all my crafting materials. My usual work uniform is a golf shirt or hoodie and a pair of flip-flops.</p>
         <a href="/Corey_King_Resume.pdf" class="text-link" target="_blank" rel="noopener" data-open-resume><Icon name="file" size={18}/> View my résumé <Icon name="upRight" size={16}/></a>
       </div>
     </div>
@@ -62,7 +62,7 @@ const [latest] = (await getCollection('blog', ({ data }) => !data.draft))
   .words { max-width: 660px; }
   p { margin-bottom: 15px; color: var(--body); }
   .words p { font-size: clamp(17px,1.28vw,20px); }
-  .words a { margin-top: 12px; }
+  .words .text-link { margin-top: 12px; }
   .journal { padding-block: var(--section); }
   .latest { display: grid; grid-template-columns: .85fr 1.15fr; gap: 6%; align-items: center; color: var(--ink); text-decoration: none; }
   .post-image { border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }

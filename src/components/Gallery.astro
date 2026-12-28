@@ -1,9 +1,9 @@
 ---
 import Icon from './Icon.astro';
 
-interface Shot { src: string; alt: string; caption: string; tall?: boolean; label?: string }
-interface Props { shots: Shot[]; id: string }
-const { shots, id } = Astro.props;
+interface Shot { src: string; compact?: string; alt: string; caption: string; tall?: boolean; label?: string }
+interface Props { shots: readonly Shot[]; id: string; disclosure?: string }
+const { shots, id, disclosure = 'Interface mockups with fictional data' } = Astro.props;
 const labeled = shots.every(s => s.label);
 ---
 <div class:list={['gallery', { labeled }]} data-gallery={id}>
@@ -14,13 +14,16 @@ const labeled = shots.every(s => s.label);
           <button type="button" data-select aria-pressed={String(i === 0)}>{s.label}</button>
         ))}
       </div>
-      <span class="disclosure">Interface mockups with fictional data</span>
+      <span class="disclosure">{disclosure}</span>
     </div>
   )}
   <button class="stage" type="button" aria-label="Enlarge image" aria-haspopup="dialog">
     {shots.map((s, i) => (
-      <img class:list={['shot', { active: i === 0, tall: s.tall }]} src={s.src} alt={s.alt} aria-hidden={String(i !== 0)}
-        loading={i === 0 ? 'eager' : 'lazy'} data-caption={s.caption} />
+      <picture>
+        {s.compact && <source media="(max-width: 640px)" srcset={s.compact} />}
+        <img class:list={['shot', { active: i === 0, tall: s.tall }]} src={s.src} alt={s.alt} aria-hidden={String(i !== 0)}
+          loading={i === 0 ? 'eager' : 'lazy'} data-caption={s.caption} />
+      </picture>
     ))}
     <span class="zoom" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -114,11 +117,12 @@ const labeled = shots.every(s => s.label);
   .bar { justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding: 20px 0; flex-wrap: wrap; }
   .screens { gap: 4px; }
   .screens button { font-size: 15px; font-weight: 620; line-height: 1.2; padding: 0 18px; min-height: 44px; border-radius: 50px; color: var(--body); }
-  .screens button:hover { background: var(--seafoam); }
-  .screens [aria-pressed=true] { color: var(--paper); background: var(--ink); }
+  .screens button[aria-pressed=false]:hover { background: var(--seafoam); }
+  .screens button[aria-pressed=true] { color: var(--paper); background: var(--ink); }
   .disclosure { font-size: 14px; color: var(--muted); }
   .stage { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9.6; border-radius: 16px; overflow: hidden; cursor: zoom-in; background: var(--cream); box-shadow: var(--shadow); }
   .labeled .stage { aspect-ratio: 1440 / 940; background: #12141b; }
+  [data-gallery=desk] .stage { background: #f8f7f4; outline: 1px solid var(--line); outline-offset: -1px; }
   .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; opacity: 0; transition: opacity .25s var(--ease); }
   .shot.tall,.labeled .shot { object-fit: contain; object-position: center; }
   .shot.active { opacity: 1; }
@@ -146,6 +150,9 @@ const labeled = shots.every(s => s.label);
   @media (max-width: 640px) {
     .bar { padding: 18px 0 12px; gap: 10px; }
     .screens { display: grid; width: 100%; grid-template-columns: 1fr 1fr; }
+    [data-gallery=desk] .screens { grid-template-columns: repeat(3, 1fr); }
+    [data-gallery=desk] .screens button { padding-inline: 3px; }
+    [data-gallery=desk] .stage { aspect-ratio: 420 / 530; max-width: 460px; margin-inline: auto; }
     .screens button { padding-inline: 8px; font-size: 14px; border: 1px solid var(--line); }
     .disclosure { font-size: 13px; }
     .stage { border-radius: 8px; }

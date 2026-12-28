@@ -5,8 +5,7 @@ import Icon from '../../components/Icon.astro';
 import Gallery from '../../components/Gallery.astro';
 import CaseStudy from '../../components/CaseStudy.astro';
 import LostTemple from '../../components/LostTemple.astro';
-import ProjectExample from '../../components/ProjectExample.astro';
-import { projects, gw2Shots, studioShots } from '../../data/projects';
+import { projects, gw2Shots, studioShots, deskShots } from '../../data/projects';
 
 export function getStaticPaths() {
   return projects.map((project, i) => ({
@@ -17,19 +16,23 @@ export function getStaticPaths() {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { project, next } = Astro.props;
 const { slug, title, icon, category, intro, cover, tools } = project;
+const agency = 'client' in project ? project : null;
+const pageTitle = [title, agency?.client, 'Corey King'].filter(Boolean).join(' · ');
 ---
-<Base title={title + ' · Corey King'} image={cover} description={project.summary}>
+<Base title={pageTitle} image={cover} description={project.summary}>
   <article class="wrap">
     <a class="text-link" href="/projects/"><Icon name="left" size={18}/> All projects</a>
     <header>
       <div>
-        <span class="eyebrow"><Icon name={icon}/>{category}</span>
+        <span class="eyebrow"><Icon name={icon}/>{agency?.client ?? category}</span>
         <h1>{title}</h1>
-        {slug === 'portal-heist' && <ul>{tools.map(tool => <li>{tool}</li>)}</ul>}
+        {(slug === 'portal-heist' || agency) && <ul>{tools.map(tool => <li>{tool}</li>)}</ul>}
       </div>
       <div>
         <p class="lede">{intro}</p>
-        {slug === 'portal-heist' ?
+        {agency ?
+          <a class="text-link agency" href={agency.clientUrl} target="_blank" rel="noopener">Visit {agency.client} <Icon name="upRight" size={17}/></a>
+          : slug === 'portal-heist' ?
           <div class="heist-actions">
             <a class="btn" href="https://portalheist.itch.io/portal-heist" target="_blank" rel="noopener">Play the Windows demo <Icon name="upRight" size={17}/></a>
             <a class="text-link" href="/heist/Portal_Heist_Field_Notes.pdf" target="_blank" rel="noopener"><Icon name="file" size={17}/> Field notes (PDF)</a>
@@ -38,7 +41,7 @@ const { slug, title, icon, category, intro, cover, tools } = project;
       </div>
     </header>
     {slug === 'aistudio' ? <Gallery id="studio" shots={studioShots} /> :
-     slug === 'deanas-work-desk' ? <ProjectExample /> :
+     slug === 'deanas-work-desk' ? <Gallery id="desk" shots={deskShots} disclosure="Recreated screens with sample trip data" /> :
      slug === 'portal-heist' ? <LostTemple><CaseStudy {project} /></LostTemple> :
       <div class="media"><Gallery id="gw2" shots={gw2Shots}/></div>
     }
@@ -56,6 +59,7 @@ const { slug, title, icon, category, intro, cover, tools } = project;
   h1 { font-size: clamp(48px,5.6vw,86px); margin: 14px 0 0; }
   p { color: var(--body); }
   .lede { font-size: clamp(18px,1.4vw,21px); line-height: 1.55; }
+  .agency { min-height: 44px; margin-top: 12px; }
   .heist-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; margin-top: 22px; }
   .heist-actions .text-link { min-height: 44px; }
   ul { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; margin: 18px 0 0; padding: 0; color: var(--teal); font-size: 14px; font-weight: 600; }

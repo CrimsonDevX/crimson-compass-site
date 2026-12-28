@@ -21,7 +21,7 @@ It pulls achievement data, breaks it into searchable pieces, and stores it in Az
 
 ## 2. Knowing your search agent
 
-My mom runs a luxury travel agency, and trip research eats hours. I built her a trip desk tool as a Claude artifact that researches destinations, hotels, and itineraries through Claude's own search.
+Trip research can take hours at King Travel Design. I built a trip desk as a Claude artifact that researches destinations, hotels, and itineraries through Claude's own search.
 
 **The lesson:** you don't always need to build the search yourself. You need to understand how your AI tool searches, what it can reach, and how to ask so it pulls the right sources. Once you know that, the tool you already pay for gets much more useful.
 
