@@ -1,0 +1,63 @@
+---
+import Icon from './Icon.astro';
+import SkillGrid from './SkillGrid.astro';
+
+const skills = [
+  {
+    icon: 'game', title: 'Games & simulation',
+    tools: 'Unity · C# · Multiplayer · XR',
+    example: 'My Unity importer cut setup time for an Air Force training scene from weeks to 30 seconds.',
+  },
+  {
+    icon: 'studio', title: 'AI engineering',
+    tools: '.NET · Azure AI Search · Agents',
+    example: 'My Guild Wars 2 assistant checks my inventory against 8,357 achievements to find the ones I can finish next.',
+  },
+  {
+    icon: 'layout', title: 'Product design',
+    tools: 'Figma · UI/UX · Accessibility',
+    example: 'I designed, tested and built Virtual Hangar’s interface for VR, desktop, iOS and Android.',
+  },
+] as const;
+---
+<section id="skills" class="wrap">
+  <div class="heading">
+    <h1>My skills</h1>
+    <a class="text-link" href="#experience">Experience <Icon name="down" size={16}/></a>
+  </div>
+  <div class="areas">
+    {skills.map(skill => (
+      <div>
+        <h2><Icon name={skill.icon} size={26}/>{skill.title}</h2>
+        <p class="stack">{skill.tools}</p>
+        <p>{skill.example}</p>
+      </div>
+    ))}
+  </div>
+  <SkillGrid />
+</section>
+<style>
+  section { padding-top: clamp(30px,3vw,52px); }
+  h1 { font-size: clamp(36px,3.75vw,58px); }
+  .heading, h2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  h2 { justify-content: start; font: 650 clamp(20px,1.65vw,27px)/1.18 var(--display); letter-spacing: -.04em; }
+  h2 :global(svg) { color: var(--crimson); }
+  .areas { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: clamp(20px,3vw,54px); margin: 30px 0; }
+  .areas > div { padding-top: 24px; border-top: 1px solid var(--line-strong); }
+  p { font-size: 16px; line-height: 1.55; color: var(--body); text-wrap: pretty; }
+  .stack { font: 600 14px/1.5 var(--sans); color: var(--teal); margin: 12px 0; }
+  @media (max-width: 850px) {
+    .areas { gap: 20px; }
+    h2 { gap: 8px; }
+    .areas h2 :global(svg) { width: 20px; }
+  }
+  @media (max-width: 760px) {
+    .areas { grid-template-columns: auto; margin-block: 18px; gap: 16px; }
+    .areas > div { padding-top: 16px; }
+    p { font-size: 15px; line-height: 1.48; }
+    .stack { margin: 6px 0; }
+    h1 { font-size: 34px; }
+    .heading a { font-size: 13px; }
+    .heading { flex-wrap: wrap; }
+  }
+</style>

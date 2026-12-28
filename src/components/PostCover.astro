@@ -28,9 +28,9 @@ const starPath = (x: number, y: number, R: number) => {
 <svg class:list={['post-cover', cls]} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Cover illustration: ${kind}`}>
   <defs>
     <radialGradient id={`bg-${seed}`} cx="0.25" cy="0.5" r="0.9">
-      <stop offset="0" stop-color="#5E1622" />
-      <stop offset="0.6" stop-color="#2A1416" />
-      <stop offset="1" stop-color="#14100F" />
+      <stop offset="0" stop-color="#16676B" />
+      <stop offset="0.6" stop-color="#0A3446" />
+      <stop offset="1" stop-color="#071b2e" />
     </radialGradient>
     <radialGradient id={`halo-${seed}`}>
       <stop offset="0" stop-color="#D9B97A" stop-opacity=".55" />
@@ -61,7 +61,7 @@ const starPath = (x: number, y: number, R: number) => {
   ))}
   <circle cx={star.x} cy={star.y} r="60" fill={`url(#halo-${seed})`} opacity=".7" />
   <path d={starPath(star.x, star.y, 34)} fill="#D9B97A" />
-  <circle cx={star.x} cy={star.y} r="2.6" fill="#7A1E2C" />
+  <circle cx={star.x} cy={star.y} r="2.6" fill="#006f6d" />
 </svg>
 
 <style>

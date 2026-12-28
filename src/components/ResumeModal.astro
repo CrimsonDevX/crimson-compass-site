@@ -1,55 +1,51 @@
 ---
-// Resume viewer. Any element with [data-open-resume] opens it.
-// On phones it opens the PDF directly, since mobile browsers can't scroll an embedded PDF well.
+import Icon from './Icon.astro';
 const pdf = '/Corey_King_Resume.pdf';
 ---
-<dialog class="resume-modal" aria-labelledby="resume-title" data-pdf={pdf}>
+<dialog class="resume-modal" aria-labelledby="resume-title">
   <div class="sheet">
     <header class="bar">
-      <div>
-        <div id="resume-title" class="title">Corey King</div>
-        <div class="subtitle">Resume</div>
-      </div>
-      <div class="actions">
-        <a class="btn btn-sm" href={pdf} download="Corey_King_Resume.pdf">Download PDF</a>
-        <button class="close" type="button" aria-label="Close resume" data-close-resume>
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-        </button>
-      </div>
+      <h2 id="resume-title">Corey King <em>· Résumé</em></h2>
+      <a class="text-link" href={pdf} target="_blank" rel="noopener">Open PDF <Icon name="upRight" size={16}/></a>
+      <a class="btn" href={pdf} download>Download PDF <Icon name="down" size={16}/></a>
+      <button type="button" aria-label="Close résumé" autofocus><Icon name="close"/></button>
     </header>
-    <div class="viewer"><iframe title="Corey King resume" loading="lazy"></iframe></div>
+    <div class="viewer" tabindex="0" role="region" aria-label="Résumé preview">
+      {[1,2].map(page => (
+        <img src={`/img/resume-${page}.webp`} width="1530" height="1980" alt={`Corey King’s résumé, page ${page} of 2. Open the PDF for selectable text.`} loading="lazy" />
+      ))}
+    </div>
   </div>
 </dialog>
-
 <script>
-  import { openResume, closeResume } from '../scripts/resume';
-  // one delegated listener survives page transitions
-  if (!(window as any).__resumeBound) {
-    (window as any).__resumeBound = true;
-    // capture phase: runs before the page router, so the PDF never replaces the page
-    document.addEventListener('click', (e) => {
-      const t = e.target as HTMLElement;
-      if (t.closest('[data-open-resume]')) {
-        if (e.metaKey || e.ctrlKey || e.shiftKey) return; // let modifier clicks open a tab as usual
-        e.preventDefault(); e.stopPropagation(); openResume(); return;
-      }
-      else if (t.closest('[data-close-resume]')) closeResume();
-      else if (t instanceof HTMLDialogElement && t.classList.contains('resume-modal')) closeResume(); // backdrop click
-    }, true);
+  const modal = document.querySelector<HTMLDialogElement>('.resume-modal')!;
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-open-resume]')) {
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      // Phones and tablets can use their built-in full-screen PDF viewer.
+      if (matchMedia('(max-width: 700px), (hover: none) and (pointer: coarse)').matches) return;
+      event.preventDefault();
+      modal.showModal();
+      modal.querySelector('.viewer')!.scrollTop = 0;
+    });
   }
+  modal.querySelector('button')!.addEventListener('click', () => modal.close());
+  modal.addEventListener('click', event => { if (event.target === modal) modal.close(); });
 </script>
-
 <style>
-  .resume-modal { border: 0; padding: 0; background: transparent; width: min(920px, 94vw); height: min(92vh, 1100px); max-width: none; max-height: none; overflow: visible; }
-  .resume-modal::backdrop { background: rgba(36, 18, 18, .55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-  .sheet { height: 100%; display: flex; flex-direction: column; background: var(--paper); border-radius: 22px; overflow: hidden; box-shadow: 0 40px 100px -30px rgba(40, 10, 10, .6); border: 1px solid rgba(255,255,255,.6); }
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px 14px 24px; border-bottom: 1px solid var(--line); background: var(--card); }
-  .title { font-family: var(--serif); font-size: 24px; font-weight: 600; line-height: 1.1; }
-  .subtitle { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--crimson); }
-  .actions { display: flex; align-items: center; gap: 10px; }
-  .btn-sm { padding: 9px 16px; font-size: 12px; }
-  .close { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: background .2s, color .2s, transform .3s var(--ease); }
-  .close:hover { background: var(--crimson); color: var(--ivory); transform: rotate(90deg); }
-  .viewer { flex: 1; background: #E9E4DC; }
-  .viewer iframe { width: 100%; height: 100%; border: 0; display: block; }
+  dialog { width: min(920px, 94vw); height: min(92vh, 1100px); max-width: none; max-height: none; padding: 0; border: none; border-radius: 20px; background: var(--paper); color: var(--ink); }
+  dialog::backdrop { background: #03152099; backdrop-filter: blur(7px); }
+  dialog[open] { animation: appear .32s var(--ease); }
+  @keyframes appear { from { opacity: 0; transform: translateY(20px) scale(.98); } }
+  .sheet { display: flex; flex-direction: column; height: 100%; }
+  .bar { display: flex; align-items: center; gap: 22px; padding: 16px 22px; background: var(--card); border-bottom: 1px solid var(--line); }
+  h2 { flex: 1; font-size: 26px; }
+  a.text-link { font-size: 14px; }
+  a.btn { min-height: 42px; padding: 8px 16px; font-size: 14px; gap: 10px; }
+  button { width: 42px; height: 42px; border-radius: 50%; background: var(--seafoam); display: grid; place-items: center; }
+  button:hover { background: var(--teal); color: var(--on-teal); }
+  .viewer { flex: 1; overflow: auto; overscroll-behavior: contain; background: var(--cream); padding: 16px; }
+  .viewer:focus-visible { outline-offset: -4px; }
+  img { width: 100%; height: auto; box-shadow: var(--shadow); }
+  img + img { margin-top: 16px; }
 </style>

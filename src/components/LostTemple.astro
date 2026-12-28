@@ -1,0 +1,258 @@
+---
+import Icon from './Icon.astro';
+import Walkthrough from './Walkthrough.astro';
+
+const clues = [
+  {
+    title: 'The open chest',
+    note: 'Someone got here before you. Would you still stop to search it? I like that an open lid can make you second-guess a habit.',
+    x: 20, y: 51, toX: 220, toY: 298,
+  },
+  {
+    title: 'The broken chair',
+    note: 'Opening a chest takes a few seconds. Breaking a chair takes one. Which happened first? Reverse the order and the same room tells a different story.',
+    x: 71, y: 52, toX: 984, toY: 302,
+  },
+  {
+    title: 'The next thief',
+    note: 'Imagine I put a cup of tea on the chest at the back. It’s still steaming. Would you keep searching or turn around?',
+    x: 91, y: 29, toX: 1212, toY: 243,
+  },
+];
+---
+<div class="lost-temple">
+  <figure>
+    <div class="spell">
+      <video id="mage-hand" width="960" height="456" src="/heist/mage-hand.mp4"
+        aria-label="Silent gameplay showing a floating stone following the player’s hand as they turn in the temple"
+        poster="/heist/mage-hand.webp" controls muted playsinline preload="none"></video>
+      <button type="button" class="play-spell" hidden aria-controls="mage-hand">
+        <span><Icon name="play" size={17}/> Play Mage Hand <small>0:06</small></span>
+        <span class="sketch" aria-hidden="true">Watch the stone
+          <svg viewBox="0 0 120 83" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 4C14 58 66 72 110 68M92 55l20 13-19 10" stroke-width="3.2"/>
+          </svg>
+        </span>
+      </button>
+    </div>
+    <figcaption><b>Creative Director &amp; Developer</b> I use AI to help with art and code. I direct the design and review what goes into the game.</figcaption>
+  </figure>
+  <div class="pair">
+    <section>
+      <span class="eyebrow">Interaction design</span>
+      <h2>Am I still holding it?</h2>
+      <p>A floating stone has no weight in your hand. So I gave it a violet ring and ran a line back to your palm. Roll the mouse wheel to bring it closer or push it away. You can keep your eyes on the stone the whole time.</p>
+    </section>
+    <section>
+      <span class="eyebrow">Interface design</span>
+      <h2>Which spell is active?</h2>
+      <p>Watch the three icons at the bottom of the screen. Mage Hand gets a larger frame and a name when you select it. Even if the floor behind it is bright, the dark backing keeps the spell easy to spot.</p>
+    </section>
+  </div>
+
+  <section class="study" aria-labelledby="study-title">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">Set dressing</span>
+        <h2 id="study-title">Who got here first?</h2>
+        <p>Look around the hall. What do you think happened just before you arrived?</p>
+      </div>
+      <button type="button" class="light text-link" aria-controls="lighting" aria-expanded="false" hidden>
+        <span><Icon name="play" size={16}/> Play lighting study · 0:03</span>
+        <span><Icon name="left" size={16}/> Back to the clues</span>
+      </button>
+    </div>
+    <div class="explore">
+      <div class="room">
+        <img src="/heist/hall.webp" width="1280" height="416" loading="lazy"
+          alt="Sunlight falls across a ruined hall. An open chest sits to the left, a splintered chair to the right and two chests by the far wall."/>
+        <div class="points" role="group" aria-label="Choose a clue" hidden>
+          {clues.map(({title,x,y,toX,toY},i) => (
+            <div class="point">
+              <button type="button" style={{left:x+'%',top:y+'%'}} aria-controls={'clue-'+i}
+                aria-label={(i+1)+'. '+title} aria-pressed={i === 0 ? 'true' : 'false'}>
+                <span>{i+1}</span>
+              </button>
+              <svg viewBox="0 0 1280 416" aria-hidden="true">
+                <line x1={x*12.8} y1={y*4.16} x2={toX} y2={toY} stroke="currentColor" stroke-width="2.5"/>
+                <circle cx={toX} cy={toY} r="5" fill="currentColor"/>
+              </svg>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="observations">
+        <div aria-live="polite" aria-atomic="true">
+          {clues.map(({title,note},i) => (
+            <div class="clue" id={'clue-'+i}>
+              <h3 class="display"><span>0{i+1}</span>{title}</h3>
+              <p>{note}</p>
+            </div>
+          ))}
+        </div>
+        <button class="advance text-link" type="button" hidden>Next clue <Icon name="right" size={17}/></button>
+      </div>
+    </div>
+    <div id="lighting" hidden>
+      <video width="960" height="312" aria-label="Silent camera turn from the shaded hall to a sunlit stone courtyard" src="/heist/from-shade-to-sun.mp4" poster="/heist/hall.webp" playsinline muted controls preload="none"></video>
+      <div class="clue">
+        <h3 class="display">Follow the light</h3>
+        <p>Inside, I want your eye to drop to the sunlit floor and follow the wall lamps into the hall. Outside, the arch stands clear against the cliffs. You can pick it out even with all that broken stone underfoot.</p>
+      </div>
+    </div>
+  </section>
+
+  <slot />
+  <section class="notes">
+    <div>
+      <span class="eyebrow">Lost Temple</span>
+      <h2>Field notes</h2>
+    </div>
+    <div>
+      <p>The Windows demo is one solo heist, played with a keyboard and mouse. Next I want to see how players learn four starter spells on their own. Repeatable dungeon layouts and a private co-op test are further down the road.</p>
+      <div class="links">
+        <a class="text-link" href="/heist/Portal_Heist_Field_Notes.pdf" target="_blank" rel="noopener"><Icon name="file" size={18}/> Illustrated notes · 6 pages (PDF)</a>
+        <a class="text-link" href="/heist/Portal_Heist_Roadmap.pdf" target="_blank" rel="noopener">Roadmap (PDF) <Icon name="upRight" size={15}/></a>
+      </div>
+    </div>
+  </section>
+  <details id="full-run">
+    <summary>
+      <span class="display">Full walkthrough</span>
+      <span>Includes puzzle solutions and the ending.</span>
+      <Icon name="plus" size={24}/>
+    </summary>
+    <div class="full">
+      <Walkthrough />
+      <a class="text-link" href="/media/mimic.mp4" target="_blank" rel="noopener"><Icon name="play" size={16}/> Watch the mimic encounter · 0:12</a>
+    </div>
+  </details>
+</div>
+<script>
+  const root = document.querySelector<HTMLElement>('.lost-temple')!;
+  const spell = root.querySelector<HTMLVideoElement>('#mage-hand')!;
+  const play = root.querySelector<HTMLButtonElement>('.play-spell')!;
+  spell.controls = false;
+  play.hidden = false;
+  play.addEventListener('click', () => {
+    play.hidden = true;
+    spell.controls = true;
+    spell.focus({preventScroll:true});
+    spell.play().catch(() => { /* Native controls remain available. */ });
+  });
+
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>('.point button')];
+  const panels = root.querySelectorAll<HTMLElement>('.explore .clue');
+  const advance = root.querySelector<HTMLButtonElement>('.advance')!;
+  let active = 0;
+  function pick(index: number) {
+    active = index;
+    buttons.forEach((button, i) => {
+      button.setAttribute('aria-pressed', String(i === index));
+      panels[i].hidden = i !== index;
+    });
+  }
+  buttons.forEach((button, i) => button.addEventListener('click', () => pick(i)));
+  advance.addEventListener('click', () => pick((active + 1) % buttons.length));
+  pick(0);
+  root.querySelector<HTMLElement>('.points')!.hidden = advance.hidden = false;
+
+  const light = root.querySelector<HTMLButtonElement>('.light')!;
+  const explore = root.querySelector<HTMLElement>('.explore')!;
+  const lighting = root.querySelector<HTMLElement>('#lighting')!;
+  const video = lighting.querySelector('video')!;
+  light.hidden = false;
+  light.addEventListener('click', () => {
+    const open = lighting.hidden;
+    light.setAttribute('aria-expanded', String(open));
+    explore.hidden = open;
+    lighting.hidden = !open;
+    if (open) {
+      video.currentTime = 0;
+      video.play().catch(() => { /* The visitor can start it with the video controls. */ });
+    } else video.pause();
+  });
+  const full = root.querySelector<HTMLDetailsElement>('#full-run')!;
+  full.addEventListener('toggle', () => { if (!full.open) full.querySelector('video')!.pause(); });
+  const videos = root.querySelectorAll('video');
+  videos.forEach(playing => playing.addEventListener('play', () => {
+    videos.forEach(other => { if (other !== playing) other.pause(); });
+  }));
+</script>
+<style>
+  [hidden] { display: none !important; }
+  p { color: var(--body); text-wrap: pretty; }
+  h2 { font-size: clamp(34px, 3.15vw, 50px); margin-top: 14px; }
+  h2 + p { margin-top: 18px; }
+  .spell, .room, #lighting video { border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }
+  .spell, .room { position: relative; background: #061329; }
+  video, img { width: 100%; height: auto; }
+  .play-spell { position: absolute; inset: 0; color: white; }
+  .play-spell:focus-visible { outline-offset: -6px; }
+  .play-spell span:first-child { position: absolute; top: 5.5%; left: 3%; display: flex; align-items: center; gap: 12px; font-weight: 620; background: #041b24e8; border: 1px solid #ffffff85; padding: 10px 18px; border-radius: 32px; }
+  .play-spell:hover span:first-child { background: #006f6d; }
+  .play-spell small { font-size: 14px; opacity: .8; }
+  .sketch { position: absolute; left: 23%; top: 18%; font: 560 clamp(20px,2.45vw,40px)/1 'Caveat Variable',cursive; color: #ffefc7; transform: rotate(-6deg); filter: drop-shadow(0 1px 3px #03071b); }
+  .sketch svg { width: 59%; margin: 6px 0 0 38%; }
+  figcaption { display: flex; gap: 9px 28px; justify-content: space-between; align-items: baseline; padding-top: 20px; font-size: 15px; color: var(--muted); }
+  figcaption b { color: var(--ink); white-space: nowrap; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 7%; margin-block: calc(var(--section)*.8); }
+  .pair section { border-top: 1px solid var(--line-strong); padding-top: 28px; }
+  .pair .eyebrow { color: var(--gold); }
+  .study { margin-block: var(--section); }
+  .section-heading { align-items: end; flex-wrap: wrap; }
+  .section-heading h2 { display: block; }
+  .light, .advance { color: var(--teal); min-height: 44px; }
+  .light span { display: flex; gap: 10px; align-items: center; }
+  .light[aria-expanded=false] span:last-child, .light[aria-expanded=true] span:first-child { display: none; }
+  .point button { position: absolute; width: 48px; height: 48px; display: grid; place-items: center; transform: translate(-50%,-50%); z-index: 1; }
+  .point button:focus-visible { outline: 3px solid white; border-radius: 50%; }
+  .point button span { display: grid; place-items: center; width: 39px; height: 39px; font-weight: 680; background: #352748; border: 2px solid white; color: white; border-radius: 50%; box-shadow: 0 2px 12px #02082999; transition: transform .2s; }
+  .point button:hover span { transform: scale(1.1); }
+  .point button[aria-pressed=true] span { background: #ffd783; border-color: #fff5d8; color: #102e38; }
+  .point svg { width: 100%; height: 100%; inset: 0; position: absolute; pointer-events: none; color: white; filter: drop-shadow(0 1px 2px #111324); }
+  .point button[aria-pressed=true] + svg { color: #ffd783; }
+  .observations, .clue, .notes { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 5%; }
+  .observations, #lighting .clue { padding-top: 26px; }
+  .clue { grid-template-columns: minmax(260px, .85fr) 2fr; }
+  .clue + .clue { margin-top: 20px; }
+  .clue h3 { font-size: clamp(27px,2.15vw,34px); display: flex; align-items: center; gap: 16px; }
+  .clue h3 span { font: 550 26px/1 'Caveat Variable',cursive; color: var(--gold); }
+  .notes { grid-template-columns: 1fr 2fr; padding: clamp(24px,3.6vw,52px); background: var(--cream); border-radius: 16px; }
+  .links { display: flex; gap: 0 28px; flex-wrap: wrap; margin-top: 16px; }
+  .links a { min-height: 44px; }
+  details { margin-top: 32px; border-block: 1px solid var(--line); }
+  summary { display: flex; align-items: center; gap: 8px 24px; padding: 26px 0; cursor: pointer; font-size: 15px; color: var(--muted); list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary .display { font-size: clamp(26px,2.4vw,36px); color: var(--ink); }
+  summary :global(svg) { margin-left: auto; color: var(--teal); }
+  details[open] summary :global(svg) { transform: rotate(45deg); }
+  .full a { margin-top: 18px; }
+  .full { max-width: 1030px; margin: 0 auto 32px; }
+  @media (max-width: 980px) {
+    .clue, .notes { grid-template-columns: 1fr; gap: 18px; }
+    .section-heading { gap: 10px; }
+    figcaption { flex-wrap: wrap; }
+    .play-spell span:first-child { font-size: 14px; gap: 8px; padding: 8px 14px; }
+    .pair { gap: 4%; }
+    .sketch { top: 22%; }
+  }
+  @media (max-width: 740px) {
+    .spell,.room,#lighting video { border-radius: 9px; }
+    .pair { grid-template-columns: 1fr; gap: 28px; }
+    .pair section { padding-top: 22px; }
+    .play-spell span:first-child { font-size: 13px; gap: 6px; padding: 6px 10px; }
+    .play-spell small { font-size: 12px; }
+    .sketch { display: none; }
+    .section-heading h2 { font-size: 34px; }
+    .section-heading { margin-bottom: 12px; }
+    .point button { width: 44px; height: 44px; }
+    .point button span { width: 28px; height: 28px; font-size: 14px; }
+    .observations { grid-template-columns: 1fr; gap: 8px; }
+    .clue { gap: 12px; }
+    .advance { justify-self: start; }
+    summary { display: grid; grid-template-columns: 1fr auto; }
+    summary :global(svg) { grid-column: 2; grid-row: 1/3; }
+    .links a { min-height: 44px; }
+  }
+</style>

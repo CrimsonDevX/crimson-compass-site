@@ -1,0 +1,40 @@
+---
+import type { projects } from '../data/projects';
+
+interface Props { project: (typeof projects)[number] }
+const { project } = Astro.props;
+const parts = ['situation','task','action','result'] as const;
+---
+<section class="case" aria-labelledby="case-heading">
+  <div>
+    <span class="eyebrow">{project.slug === 'portal-heist' ? 'Unity engineering' : 'Project decisions'}</span>
+    <h2 id="case-heading">{project.heading}</h2>
+  </div>
+  <dl>
+    {parts.map(key => (
+      <div>
+        <dt>{key}</dt>
+        <dd>{project.story[key]}</dd>
+      </div>
+    ))}
+  </dl>
+</section>
+<style>
+  .case { display: grid; grid-template-columns: 1fr 1.75fr; gap: 8%; margin-block: var(--section); }
+  .eyebrow { color: var(--crimson); }
+  h2 { font-size: clamp(32px,3.3vw,52px); margin-top: 16px; }
+  dl,dd { margin: 0; }
+  dl div { display: grid; grid-template-columns: 108px 1fr; gap: 12px; border-top: 1px solid var(--line); padding-block: 20px; }
+  dl div:first-child { border-color: var(--line-strong); }
+  dl div:last-child { padding-bottom: 0; }
+  dt { font: 650 13px/1.5 var(--mono); color: var(--teal); text-transform: uppercase; letter-spacing: .08em; padding-top: 4px; }
+  dd { color: var(--body); text-wrap: pretty; }
+  dl div:last-child dd { color: var(--ink); font-weight: 600; }
+  @media (max-width: 900px) {
+    .case { grid-template-columns: 1fr; gap: 28px; }
+  }
+  @media (max-width: 560px) {
+    dl div { grid-template-columns: 1fr; gap: 8px; padding-block: 16px; }
+    dt { padding: 0; }
+  }
+</style>

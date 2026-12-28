@@ -1,0 +1,48 @@
+---
+import Icon from './Icon.astro';
+const chapters = [[0,'Lost Temple'], [16,'Sense Magic'], [28,'Mage Hand'], [40,'Descent'], [58,'The mimic'], [93,'The crystal'], [107,'Escape']] as const;
+---
+<figure>
+  <video id="walkthrough" width="1120" height="630" aria-label="Portal Heist, Lost Temple walkthrough" poster="/img/portal-heist.webp" playsinline controls preload="none">
+    <source src="/media/portal-heist.mp4" type="video/mp4" />
+    <track kind="captions" srclang="en" label="English" src="/media/portal-heist.vtt" default />
+    <a href="/media/portal-heist.mp4">Watch the walkthrough</a>
+  </video>
+  <figcaption>
+    <h2 class="eyebrow">Jump to a chapter</h2>
+    <div class="chapters">
+      {chapters.map(([time, label]) => (
+        <button type="button" data-start={time}>
+          <Icon name="play" size={13}/>{label} <span>{Math.floor(time/60)}:{String(time%60).padStart(2,'0')}</span>
+        </button>
+      ))}
+    </div>
+    <p>The escape switches to a second take at 1:47.</p>
+    <p class="error" hidden>Playback didn’t start. <a href="/media/portal-heist.mp4">Open the video directly</a></p>
+  </figcaption>
+</figure>
+<script>
+  const video = document.querySelector<HTMLVideoElement>('#walkthrough')!;
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-start]')];
+  const error = document.querySelector<HTMLElement>('figcaption .error')!;
+  for (const button of buttons) {
+    button.addEventListener('click', async () => {
+      error.hidden = true;
+      video.currentTime = Number(button.dataset.start);
+      try { await video.play(); } catch { error.hidden = false; }
+    });
+  }
+  video.addEventListener('timeupdate', () => {
+    const active = buttons.filter(b => Number(b.dataset.start) <= video.currentTime).pop();
+    for (const button of buttons) button.setAttribute('aria-current', String(button === active));
+  });
+</script>
+<style>
+  video { width: 100%; height: auto; background: #03081b; box-shadow: var(--shadow); border-radius: 18px; }
+  figcaption { margin-top: 28px; }
+  .chapters { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+  button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-strong); border-radius: 8px; padding: 10px; font-size: 13px; font-weight: 600; }
+  button span { font-variant-numeric: tabular-nums; font-size: 12px; opacity: .84; }
+  button:hover,button[aria-current=true] { color: var(--on-teal); background: var(--teal); border-color: var(--teal); }
+  p { font-size: 14px; color: var(--muted); }
+</style>

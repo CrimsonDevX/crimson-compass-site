@@ -1,79 +1,164 @@
 ---
-// Screenshot gallery: one large image, thumbnails to switch, click to view full size.
-interface Shot { src: string; alt: string; caption: string; tall?: boolean }
+import Icon from './Icon.astro';
+
+interface Shot { src: string; alt: string; caption: string; tall?: boolean; label?: string }
 interface Props { shots: Shot[]; id: string }
 const { shots, id } = Astro.props;
+const labeled = shots.every(s => s.label);
 ---
-<div class="gallery" data-gallery={id}>
-  <button class="stage" type="button" aria-label="View screenshot full size">
+<div class:list={['gallery', { labeled }]} data-gallery={id}>
+  {labeled && (
+    <div class="bar">
+      <div class="screens" role="group" aria-label="Choose a screen">
+        {shots.map((s,i) => (
+          <button type="button" data-select aria-pressed={String(i === 0)}>{s.label}</button>
+        ))}
+      </div>
+      <span class="disclosure">Interface mockups with fictional data</span>
+    </div>
+  )}
+  <button class="stage" type="button" aria-label="Enlarge image" aria-haspopup="dialog">
     {shots.map((s, i) => (
-      <img class:list={['shot', { active: i === 0, tall: s.tall }]} src={s.src} alt={s.alt} loading={i === 0 ? 'eager' : 'lazy'} data-caption={s.caption} />
+      <img class:list={['shot', { active: i === 0, tall: s.tall }]} src={s.src} alt={s.alt} aria-hidden={String(i !== 0)}
+        loading={i === 0 ? 'eager' : 'lazy'} data-caption={s.caption} />
     ))}
     <span class="zoom" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </span>
   </button>
   <p class="caption" aria-live="polite">{shots[0].caption}</p>
-  <div class="thumbs" role="tablist" aria-label="Screenshots">
-    {shots.map((s, i) => (
-      <button class:list={['thumb', { active: i === 0 }]} type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} aria-label={s.caption} data-index={i}>
-        <img src={s.src} alt="" loading="lazy" />
-      </button>
-    ))}
-  </div>
-  <dialog class="lightbox">
-    <button class="lb-close" type="button" aria-label="Close">×</button>
-    <img alt="" />
+  {!labeled && (
+    <div class="thumbs" role="group" aria-label="Screenshots">
+      {shots.map((s,i) => (
+        <button class="thumb" type="button" data-select aria-pressed={String(i === 0)} aria-label={s.caption}>
+          <img src={s.src} alt="" loading="lazy" />
+        </button>
+      ))}
+    </div>
+  )}
+  <dialog class="lightbox" aria-label="Image viewer">
+    <div class="toolbar">
+      <button class="prev" type="button" aria-label="Previous image"><Icon name="left"/></button>
+      <span class="position" aria-live="polite"></span>
+      <button class="next" type="button" aria-label="Next image"><Icon name="right"/></button>
+      <button class="size" type="button">Zoom in</button>
+      <a class="original" href={shots[0].src} target="_blank" rel="noopener" aria-label="Open original image in a new tab" title="Open original"><Icon name="upRight"/></a>
+      <button class="lb-close" type="button" aria-label="Close viewer"><Icon name="close"/></button>
+    </div>
+    <div class="canvas" tabindex="0" role="region" aria-label="Image detail">
+      <img alt="" />
+    </div>
+    <p class="detail"></p>
   </dialog>
 </div>
-
 <script>
-  function initGalleries() {
-    document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((g) => {
-      if (g.dataset.ready) return;
-      g.dataset.ready = '1';
-      const shots = [...g.querySelectorAll<HTMLImageElement>('.shot')];
-      const thumbs = [...g.querySelectorAll<HTMLButtonElement>('.thumb')];
-      const caption = g.querySelector('.caption')!;
-      const box = g.querySelector<HTMLDialogElement>('.lightbox')!;
-      let current = 0;
-      const show = (i: number) => {
-        current = i;
-        shots.forEach((s, j) => s.classList.toggle('active', j === i));
-        thumbs.forEach((t, j) => { t.classList.toggle('active', j === i); t.setAttribute('aria-selected', String(j === i)); });
-        caption.textContent = shots[i].dataset.caption || '';
-      };
-      thumbs.forEach((t, i) => t.addEventListener('click', () => show(i)));
-      g.querySelector('.stage')!.addEventListener('click', () => {
-        const img = box.querySelector('img')!;
-        img.src = shots[current].src; img.alt = shots[current].alt;
-        box.showModal(); (window as any).__lenis?.stop();
-      });
-      box.addEventListener('click', (e) => { if (e.target === box || (e.target as HTMLElement).closest('.lb-close')) box.close(); });
-      box.addEventListener('close', () => (window as any).__lenis?.start());
-    });
-  }
-  document.addEventListener('astro:page-load', initGalleries);
-</script>
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach(g => {
+    const shots = [...g.querySelectorAll<HTMLImageElement>('.shot')];
+    const choices = [...g.querySelectorAll<HTMLButtonElement>('[data-select]')];
+    const caption = g.querySelector('.caption')!;
+    const box = g.querySelector<HTMLDialogElement>('.lightbox')!;
+    const canvas = box.querySelector<HTMLElement>('.canvas')!;
+    const image = canvas.querySelector('img')!;
+    const size = box.querySelector<HTMLButtonElement>('.size')!;
+    let current = 0;
 
+    function zoom(active: boolean, x = 0, y = 0) {
+      canvas.classList.toggle('magnified', active);
+      size.textContent = active ? 'Fit image' : 'Zoom in';
+      canvas.scrollLeft = Math.max(0, image.clientWidth * x - canvas.clientWidth / 2);
+      canvas.scrollTop = Math.max(0, image.clientHeight * y - canvas.clientHeight / 2);
+    }
+    function updateBox() {
+      const shot = shots[current];
+      image.src = shot.src;
+      image.alt = shot.alt;
+      box.querySelector<HTMLAnchorElement>('.original')!.href = shot.src;
+      box.querySelector('.position')!.textContent = `${current + 1} / ${shots.length}`;
+      box.querySelector('.detail')!.textContent = shot.dataset.caption || '';
+      zoom(false);
+    }
+    function show(index: number) {
+      current = (index + shots.length) % shots.length;
+      shots.forEach((s,i) => {
+        s.classList.toggle('active', i === current);
+        s.setAttribute('aria-hidden', String(i !== current));
+        choices[i].setAttribute('aria-pressed', String(i === current));
+      });
+      caption.textContent = shots[current].dataset.caption || '';
+      if (box.open) updateBox();
+    }
+    choices.forEach((button, i) => button.addEventListener('click', () => show(i)));
+    g.querySelector('.stage')!.addEventListener('click', () => {
+      updateBox();
+      box.showModal();
+    });
+    box.querySelector('.prev')!.addEventListener('click', () => show(current - 1));
+    box.querySelector('.next')!.addEventListener('click', () => show(current + 1));
+    box.querySelector('.lb-close')!.addEventListener('click', () => box.close());
+    box.addEventListener('click', e => { if (e.target === box) box.close(); });
+    box.addEventListener('keydown', e => {
+      if (e.target === canvas && canvas.classList.contains('magnified')) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        show(current + (e.key === 'ArrowLeft' ? -1 : 1));
+      }
+    });
+    size.addEventListener('click', () => zoom(!canvas.classList.contains('magnified')));
+    image.addEventListener('click', e => {
+      zoom(!canvas.classList.contains('magnified'), e.offsetX / image.clientWidth, e.offsetY / image.clientHeight);
+    });
+  });
+</script>
 <style>
-  .stage { all: unset; position: relative; display: block; width: 100%; aspect-ratio: 16 / 9.6; border-radius: 16px; overflow: hidden; cursor: zoom-in; background: #EFEBE6; border: 1px solid var(--line); box-shadow: 0 24px 50px -30px rgba(94,22,34,.5); }
-  .stage:focus-visible { outline: 2px solid var(--crimson); outline-offset: 4px; }
-  .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; opacity: 0; transform: scale(1.02); transition: opacity .5s var(--ease), transform .7s var(--ease); }
-  .shot.tall { object-fit: contain; object-position: center; background: #EFEBE6; }
-  .shot.active { opacity: 1; transform: none; }
-  .zoom { position: absolute; right: 12px; bottom: 12px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(36,27,24,.7); color: #fff; opacity: 0; transition: opacity .3s; }
-  .stage:hover .zoom, .stage:focus-visible .zoom { opacity: 1; }
+  .bar, .screens, .toolbar { display: flex; align-items: center; }
+  .bar { justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding: 20px 0; flex-wrap: wrap; }
+  .screens { gap: 4px; }
+  .screens button { font-size: 15px; font-weight: 620; line-height: 1.2; padding: 0 18px; min-height: 44px; border-radius: 50px; color: var(--body); }
+  .screens button:hover { background: var(--seafoam); }
+  .screens [aria-pressed=true] { color: var(--paper); background: var(--ink); }
+  .disclosure { font-size: 14px; color: var(--muted); }
+  .stage { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9.6; border-radius: 16px; overflow: hidden; cursor: zoom-in; background: var(--cream); box-shadow: var(--shadow); }
+  .labeled .stage { aspect-ratio: 1440 / 940; background: #12141b; }
+  .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; opacity: 0; transition: opacity .25s var(--ease); }
+  .shot.tall,.labeled .shot { object-fit: contain; object-position: center; }
+  .shot.active { opacity: 1; }
+  .zoom { position: absolute; right: 12px; bottom: 12px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #091521cf; border: 1px solid #fff4; color: #fff; transition: background .3s; }
+  .stage:hover .zoom, .stage:focus-visible .zoom { background: #006f6d; }
   .caption { font-size: 14px; color: var(--muted); margin: 12px 2px 10px; min-height: 1.4em; }
+  .labeled .caption { font-size: 17px; color: var(--body); margin-top: 20px; }
   .thumbs { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 8px; }
-  .thumb { all: unset; cursor: pointer; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; border: 2px solid transparent; opacity: .6; transition: opacity .25s, border-color .25s, transform .25s; }
+  .thumb { cursor: pointer; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; border: 2px solid transparent; opacity: .6; transition: opacity .25s, border-color .25s, transform .25s; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; }
   .thumb:hover { opacity: 1; transform: translateY(-2px); }
-  .thumb.active { opacity: 1; border-color: var(--crimson); }
-  .thumb:focus-visible { outline: 2px solid var(--crimson); outline-offset: 2px; }
-  .lightbox { border: 0; padding: 0; background: transparent; max-width: 94vw; max-height: 92vh; overflow: visible; }
-  .lightbox::backdrop { background: rgba(36,18,18,.75); backdrop-filter: blur(6px); }
-  .lightbox img { display: block; max-width: 94vw; max-height: 90vh; border-radius: 12px; box-shadow: 0 30px 80px -20px rgba(0,0,0,.6); }
-  .lb-close { position: absolute; top: -16px; right: -16px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--paper); color: var(--ink); font-size: 24px; line-height: 1; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
-  .lb-close:hover { background: var(--crimson); color: var(--ivory); }
+  .thumb[aria-pressed=true] { opacity: 1; border-color: var(--teal); }
+  .lightbox { border: 0; padding: 0; width: min(96vw, 2000px); max-width: none; max-height: 98dvh; color: white; background: transparent; }
+  .lightbox::backdrop { background: #030a14ed; backdrop-filter: blur(6px); }
+  .toolbar { gap: 6px; font-size: 15px; font-weight: 580; margin-bottom: 8px; }
+  .toolbar button, .original { display: grid; place-items: center; border-radius: 40px; height: 44px; min-width: 44px; color: white; background: #ffffff15; }
+  .toolbar button:hover, .original:hover { background: #ffffff38; }
+  .toolbar .size { margin-left: auto; padding-inline: 17px; }
+  .position { font-variant-numeric: tabular-nums; padding-inline: 5px; }
+  .canvas { display: flex; overflow: auto; max-height: calc(96dvh - 136px); overscroll-behavior: contain; border-radius: 9px; }
+  .canvas img { margin: auto; max-width: 100%; max-height: inherit; flex: none; cursor: zoom-in; }
+  .canvas.magnified img { max-width: none; max-height: none; cursor: zoom-out; }
+  .labeled .canvas.magnified img { width: max(1440px, 150%); }
+  .detail { margin: 10px auto 0; text-align: center; font-size: 15px; color: #f2f5ff; }
+  @media (max-width: 640px) {
+    .bar { padding: 18px 0 12px; gap: 10px; }
+    .screens { display: grid; width: 100%; grid-template-columns: 1fr 1fr; }
+    .screens button { padding-inline: 8px; font-size: 14px; border: 1px solid var(--line); }
+    .disclosure { font-size: 13px; }
+    .stage { border-radius: 8px; }
+    .zoom { right: 5px; bottom: 5px; width: 27px; height: 27px; }
+    .zoom svg { width: 14px; }
+    .labeled .caption { font-size: 16px; margin-top: 14px; }
+    .toolbar { font-size: 14px; gap: 3px; }
+    .toolbar .size { padding-inline: 9px; }
+    .detail { text-align: left; font-size: 14px; padding-inline: 4px; }
+    .canvas { max-height: calc(96dvh - 172px); }
+  }
+  @media (max-height: 500px) {
+    .detail { display: none; }
+    .canvas { max-height: calc(96dvh - 58px); }
+  }
 </style>

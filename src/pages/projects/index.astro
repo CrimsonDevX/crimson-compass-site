@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import ProjectCards from '../../components/ProjectCards.astro';
+import { earlier } from '../../data/projects';
+---
+<Base title="Projects · Corey King" description="The games, AI tools, and software I’ve made, from my mom’s travel desk to a VR game built on a train.">
+  <div class="wrap">
+    <header>
+      <a class="text-link" href="/#projects"><Icon name="left" size={18}/> Home</a>
+      <h1>My projects</h1>
+    </header>
+    <ProjectCards all />
+    <section>
+      <h2>Earlier work</h2>
+      {earlier.map(item => (
+        <article>
+          <div><span class="eyebrow">{item.meta}</span><h3 class="display">{item.title}</h3></div>
+          <div>
+            <p>{item.text}</p>
+            {item.url && <a class="text-link" href={item.url} target="_blank" rel="noopener">Read Meta’s feature <Icon name="upRight" size={16}/></a>}
+          </div>
+        </article>
+      ))}
+    </section>
+  </div>
+</Base>
+<style>
+  header { padding-block: 40px; }
+  h1 { margin-top: 24px; }
+  section { margin-block: var(--section); }
+  h2 { margin-bottom: 30px; }
+  h3 { margin-top: 10px; font-size: clamp(28px, 2.4vw, 38px); }
+  p { color: var(--body); }
+  article { display: grid; grid-template-columns: 2fr 3fr; gap: 6vw; padding-block: 30px; border-top: 1px solid var(--line); }
+  article a { margin-top: 14px; }
+  @media (max-width: 720px) { article { grid-template-columns: 1fr; gap: 14px; } }
+</style>

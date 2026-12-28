@@ -1,0 +1,49 @@
+---
+import Icon from './Icon.astro';
+
+const roles = [
+  ['June 2026 – Present', 'Crimson Compass', 'Independent Software Engineer', 'I design games and build AI tools, including AI Studio, a travel desk for a luxury agency, and an Azure search assistant for Guild Wars 2.'],
+  ['March 2023 – June 2026', 'Mass Virtual', 'Software Engineer II → III → IV (Technical Lead)', 'I built a multiplayer classroom for Virtual Hangar, a 2024 Unity Industry Award winner, and a content importer that took setup from weeks to 30 seconds. I also mentored four engineers and ran biweekly releases.'],
+  ['2021 – 2026', 'Click and Slay Studios', 'Co-owner', 'I co-founded an indie game studio and shipped a game on Steam.'],
+  ['January 2020 – March 2023', 'Vertex Solutions', 'Software Specialist / Programmer', 'I built training simulations for Air Force Special Operations Command and designed databases and Power Apps that helped teams find their own answers.'],
+  ['2019', 'Columbia College Chicago', 'B.A. in Game Development', 'I studied game development and worked on a team capstone with an agile production schedule.'],
+];
+---
+<div class="wrap background">
+  <details id="experience">
+    <summary>Experience &amp; education <Icon name="plus" size={24}/></summary>
+    {roles.map(([dates,org,role,body]) => (
+      <div class="role">
+        <div><h3>{org}</h3><span>{dates}</span></div>
+        <div><b>{role}</b><p>{body}</p></div>
+      </div>
+    ))}
+    <div class="courses">
+      <p><b>Microsoft Learn</b> · Develop generative AI apps in Azure · <a href="https://learn.microsoft.com/en-us/users/coreyking-0001/" target="_blank" rel="noopener">My Learn profile</a></p>
+      <p><b>Anthropic Claude Academy</b> · Claude Code in Action, Claude Platform 101, Claude Code 101, AI Capabilities and Limitations</p>
+      <p><b>Practices</b> · Hybrid search and retrieval, agent tools, multiplayer networking, REST and gRPC, Agile and Scrum, code review, mentoring</p>
+    </div>
+  </details>
+</div>
+<script>
+  function revealSection() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target instanceof HTMLDetailsElement) target.open = true;
+  }
+  revealSection();
+  window.addEventListener('hashchange', revealSection);
+</script>
+<style>
+  details { border-top: 1px solid var(--line-strong); }
+  details:last-child { border-bottom: 1px solid var(--line-strong); }
+  summary { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; list-style: none; font: 620 clamp(24px,2vw,32px)/1.2 var(--display); letter-spacing: -.035em; padding-block: 24px; }
+  summary::-webkit-details-marker { display: none; }
+  summary :global(svg) { color: var(--teal); transition: transform .3s; }
+  [open] summary :global(svg) { transform: rotate(45deg); }
+  .role { display: grid; gap: 30px; grid-template-columns: 1fr 2fr; border-top: 1px solid var(--line); padding-block: 24px; }
+  .courses { padding-block: 20px 28px; border-top: 1px solid var(--line); font-size: 15px; }
+  .role span { font-size: 15px; color: var(--muted); }
+  b { color: var(--teal); }
+  p { color: var(--body); margin-top: 6px; }
+  @media (max-width: 700px) { .role { grid-template-columns: 1fr; gap: 10px; } }
+</style>

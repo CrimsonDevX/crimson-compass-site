@@ -22,7 +22,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day: 'nu
     <p class="dek">{post.data.description}</p>
     {post.data.carousel
       ? <Carousel slides={post.data.carousel} title={post.data.title} />
-      : <div class="cover" transition:name={`cover-${post.id}`}><PostCover kind={post.data.cover} seed={post.id} /></div>}
+      : <div class="cover"><PostCover kind={post.data.cover} seed={post.id} /></div>}
     <div class="paper">
       <span class="corner c1" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 0 L11.6 8.4 L20 10 L11.6 11.6 L10 20 L8.4 11.6 L0 10 L8.4 8.4 Z"/></svg></span><span class="corner c2" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 0 L11.6 8.4 L20 10 L11.6 11.6 L10 20 L8.4 11.6 L0 10 L8.4 8.4 Z"/></svg></span>
       <span class="corner c3" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 0 L11.6 8.4 L20 10 L11.6 11.6 L10 20 L8.4 11.6 L0 10 L8.4 8.4 Z"/></svg></span><span class="corner c4" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 0 L11.6 8.4 L20 10 L11.6 11.6 L10 20 L8.4 11.6 L0 10 L8.4 8.4 Z"/></svg></span>
@@ -36,11 +36,11 @@ const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day: 'nu
 </Base>
 
 <style>
-  .post { max-width: 900px; padding-top: 60px; }
-  .series { display: inline-block; margin-top: 34px; font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ivory); background: var(--crimson); padding: 5px 12px; border-radius: 999px; }
+  .post { margin-bottom: var(--section); max-width: 900px; padding-top: 60px; }
+  .series { display: inline-block; margin-top: 34px; font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--on-teal); background: var(--teal); padding: 5px 12px; border-radius: 999px; }
   .series + .meta { margin-top: 14px; }
-  .back { font-family: var(--mono); font-size: 13px; text-decoration: none; text-transform: uppercase; letter-spacing: .08em; }
-  .meta { font-family: var(--mono); font-size: 12px; color: var(--crimson); text-transform: uppercase; letter-spacing: .06em; margin-top: 36px; }
+  .back { display: block; width: fit-content; font-weight: 600; font-size: 16px; text-decoration: none; }
+  .meta { font-family: var(--mono); font-size: 12px; color: var(--teal); text-transform: uppercase; letter-spacing: .06em; margin-top: 36px; }
   h1 { font-size: clamp(40px, 6vw, 68px); line-height: 1.02; margin: 12px 0 16px; }
   .dek { font-size: 20px; color: var(--muted); }
   .cover { margin: 36px 0 46px; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }

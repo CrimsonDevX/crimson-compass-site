@@ -1,0 +1,49 @@
+---
+import Icon from './Icon.astro';
+import { projects } from '../data/projects';
+interface Props { all?: boolean }
+const { all = false } = Astro.props;
+---
+<div class:list={['cards', { all }]}>
+  {projects.slice(0, all ? projects.length : 3).map(p => (
+    <a class="project" href={`/projects/${p.slug}/`}>
+      <div class:list={['cover', { heist: p.slug === 'portal-heist' }]}>
+        <img src={p.cover} alt="" width="1280" height="720" loading="lazy"/>
+      </div>
+      <span class="eyebrow"><Icon name={p.icon} size={16}/>{p.category}</span>
+      <div class="title">
+        <h3 class="display">{p.title}</h3><span class="arrow"><Icon name="upRight" size={19}/></span>
+      </div>
+      <p>{p.summary}</p>
+    </a>
+  ))}
+</div>
+<style>
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 40px clamp(20px,2vw,32px); }
+  .cards.all { grid-template-columns: 1fr 1fr; gap: 48px 32px; }
+  .project { display: block; color: var(--ink); text-decoration: none; }
+  .cover { overflow: hidden; border-radius: 12px; position: relative; background: var(--cream); }
+  .cover img { width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; object-position: top; transition: transform .8s var(--ease); }
+  /* Frame the playable demo’s artwork without the title screen controls. */
+  .cover.heist { aspect-ratio: 16/9; }
+  .heist img { position: absolute; width: 185%; max-width: none; right: 0; bottom: -8%; transform-origin: 75% 60%; }
+  .eyebrow { margin-top: 18px; gap: 8px; font-size: 11px; }
+  .title { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin: 8px 0; }
+  .title h3 { font-size: clamp(26px,2.25vw,36px); letter-spacing: -.036em; }
+  .arrow { flex-shrink: 0; color: var(--teal); transition: transform .4s var(--ease); }
+  p { font-size: 16px; line-height: 1.5; color: var(--muted); text-wrap: balance; max-width: 47ch; }
+  .project:hover .cover img { transform: scale(1.06); }
+  .project:hover h3 { color: var(--teal); }
+  .project:hover .arrow { transform: translate(3px,-3px); }
+  @media (max-width: 960px) {
+    .title h3 { font-size: 24px; }
+    .cover { border-radius: 15px; }
+    p { font-size: 15px; }
+  }
+  @media (max-width: 760px) {
+    .cards,.cards.all { grid-template-columns: 1fr; gap: 36px; }
+    .title h3 { font-size: 28px; }
+    .title { margin-bottom: 6px; }
+    p { font-size: 16px; }
+  }
+</style>
