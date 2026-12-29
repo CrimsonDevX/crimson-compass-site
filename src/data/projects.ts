@@ -42,14 +42,14 @@ export const projects = [
     category: 'Travel & AI',
     cover: '/img/work-desk/cover.webp',
     summary: 'I built a trip planner for King Travel Design that helps Deana prepare for calls, compare hotels and draft proposals.',
-    intro: 'I built a workspace for Deana King to plan luxury group trips. It tracks 12 stages from the first inquiry to the return home. Before a consultation, Deana can turn the group’s email into a one-page call brief with Claude.',
-    tools: ['Product design', 'JavaScript', 'Claude', 'Custom skills'],
-    heading: 'From the first call to a client proposal',
+    intro: 'I built a private workspace for King Travel Design that turns handwritten notes into trip plans and proposals with Claude.',
+    tools: ['Product design', 'JavaScript', 'Claude'],
+    heading: 'Can everyone get from the car to the room?',
     story: {
-      situation: 'After a client call, Deana could spend hours comparing hotels and putting together a proposal. A detail like step-free access could change the entire shortlist.',
-      task: 'I wanted to cut the time Deana spent reworking her notes while keeping her in charge of every recommendation.',
-      action: 'I kept the original inquiry with the trip and built Claude skills for individual tasks. Deana can pull requirements from her notes, draft questions for hotels and turn her selections into a slide deck.',
-      result: 'Depending on the trip, the desk saves Deana minutes to hours per client conversation. She presented the first version to other travel advisors.',
+      situation: 'Deana King plans luxury trips with a pen and a notebook.',
+      task: 'I wanted her to keep both and skip retyping the same notes for every hotel.',
+      action: 'I built a workspace inside Claude that carries her notes through all 12 stages of a group trip. Deana chooses the hotels and approves each proposal.',
+      result: 'Deana saves a few minutes after some calls and hours after others.',
     },
   },
   {
@@ -75,17 +75,17 @@ export const deskShots = [
   {
     label: 'Trips', src: '/img/work-desk/trips.webp', compact: '/img/work-desk/trips-small.webp',
     alt: 'King Travel Design trip board with upcoming departures and a new inquiry for the Amalfi Coast.',
-    caption: 'I grouped trips by departure date so Deana can see who leaves next. Each card also shows where the trip stands, from a new inquiry to final preparations.',
+    caption: 'I put the next departures first so Deana can see who needs her attention today.',
   },
   {
     label: 'Trip steps', src: '/img/work-desk/steps.webp', compact: '/img/work-desk/steps-small.webp',
     alt: 'The first of 12 planning steps with a request for step-free access on an Amalfi Coast group trip.',
-    caption: 'The group wants a sea view and a step-free entrance. I kept the original message beside the checklist so Deana can revisit the exact request before her call.',
+    caption: 'The client’s original email sits beside the checklist, ready for the call.',
   },
   {
     label: 'Assistant', src: '/img/work-desk/assistant.webp', compact: '/img/work-desk/assistant-small.webp',
     alt: 'The assistant offers call preparation, quote requests and proposal writing.',
-    caption: 'I named each action for the work Deana wants to do. “Prep my call” suggests questions for the group. “Draft a quote request” helps her follow up with a supplier.',
+    caption: '“Prep my call” turns the group’s email into a one-page brief with questions to ask.',
   },
 ];
 

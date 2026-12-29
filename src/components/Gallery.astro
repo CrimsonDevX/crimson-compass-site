@@ -123,6 +123,21 @@ const labeled = shots.every(s => s.label);
   .stage { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9.6; border-radius: 16px; overflow: hidden; cursor: zoom-in; background: var(--cream); box-shadow: var(--shadow); }
   .labeled .stage { aspect-ratio: 1440 / 940; background: #12141b; }
   [data-gallery=desk] .stage { background: #f8f7f4; outline: 1px solid var(--line); outline-offset: -1px; }
+  [data-gallery=desk] .bar { border: 0; padding: 0 0 16px; gap: 6px; }
+  [data-gallery=desk] .screens button { padding: 0 16px; }
+  [data-gallery=desk] .disclosure { font-size: 13px; }
+  .gallery[data-gallery=desk] .caption { margin: 16px 0 0; font-size: 15px; line-height: 1.56; color: var(--muted); min-height: 3.12em; text-wrap: pretty; }
+  @media (min-width: 681px) and (max-width: 960px) {
+    [data-gallery=desk] { max-width: 656px; width: 100%; margin-inline: auto; }
+  }
+  @media (max-width: 640px) {
+    [data-gallery=desk] { display: grid; justify-items: center; }
+    [data-gallery=desk] .bar { display: contents; }
+    [data-gallery=desk] .disclosure { order: 1; margin-top: 9px; }
+    [data-gallery=desk] .screens { margin-bottom: 14px; max-width: 410px; }
+    .gallery[data-gallery=desk] .stage { max-width: 350px; }
+    .gallery[data-gallery=desk] .caption { max-width: 380px; text-align: center; }
+  }
   .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; opacity: 0; transition: opacity .25s var(--ease); }
   .shot.tall,.labeled .shot { object-fit: contain; object-position: center; }
   .shot.active { opacity: 1; }

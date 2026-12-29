@@ -2,73 +2,60 @@
 import Icon from './Icon.astro';
 
 const stack = [
-  ['Interface', ['JavaScript','HTML','CSS'], 'One page that opens inside Claude, with no framework.'],
-  ['AI', ['Claude','JSON'], 'Claude reads text and photos. Answers that fill in a trip come back as JSON, so code can check them.'],
-  ['Data', ['Document database','Live updates','Roles'], 'The database comes with the page. A change shows up on every open screen, and each role has its own access.'],
-  ['Files', ['PDF.js','PptxGenJS','ExcelJS','pdf-lib','JSZip'], 'Supplier PDFs are opened and slide decks are built right in the browser.'],
-  ['Build and tests', ['Python','Playwright'], 'One source file builds the practice and live copies. More than 800 checks run first.'],
+  ['Interface', 'JavaScript, HTML and CSS', 'One page runs inside Claude without a framework.'],
+  ['AI', 'Claude and JSON', 'Claude reads text and photos. My code checks the fields it returns before they go into a trip.'],
+  ['Data', 'Document database', 'Role permissions control access. A change appears on every open screen.'],
+  ['Files', 'PDF.js, pdf-lib, ExcelJS, PptxGenJS and JSZip', 'Deana can open supplier PDFs and build worksheets and slides in the browser.'],
+  ['Testing', 'Python and Playwright', 'I build the practice and live versions from one source file. More than 800 automated checks run before release.'],
 ] as const;
 
 const decisions = [
   {
-    title: 'Run it inside Claude',
-    why: 'Deana already worked there. Sign-in, the database and the model come with the page, so there are no API keys in my code to protect.',
-    cost: 'The page can’t browse the web or run on a schedule.',
+    title: 'How did a slow save fool my tests?',
+    why: 'A check kept coming back empty on Deana’s desk. The test database saved instantly, but the real one was still writing when the check tried to read the trip.',
+    cost: 'I now simulate slow saves in the tests. That means keeping the test database in sync with how the real one behaves.',
   },
   {
-    title: 'Let Claude read and let code do the math',
-    why: 'Claude picks the parts out of a quote. JavaScript adds them up and works out the due dates. If the supplier’s total disagrees, the desk asks Deana.',
-    cost: 'Suppliers word their terms differently, so new formats need their own rules and tests.',
+    title: 'Who checks the price?',
+    why: 'Claude reads the line items on a supplier quote. JavaScript adds them up and calculates due dates. If the totals disagree, Deana gets a flag.',
+    cost: 'Each supplier words payment terms differently, so I write rules and tests for new formats.',
   },
   {
-    title: 'Keep one file and skip the framework',
-    why: 'There’s no bundler to maintain, and I can put the last version back in one step. That mattered while the design changed every week.',
-    cost: 'At 21,000 lines, it has outgrown one file. I’d split the next version into modules.',
+    title: 'Why build inside Claude?',
+    why: 'Deana already worked there. Claude provides sign-in, storage and model access, so the app needs no API keys of its own.',
+    cost: 'The page can’t browse the web or run tasks on a schedule.',
   },
   {
-    title: 'Enforce roles in the database',
-    why: 'Hiding a private record on screen would still send it to the browser. The database refuses the read instead.',
-    cost: 'I can’t open Deana’s private records either, so I test with made-up ones.',
+    title: 'Can I see Deana’s client records?',
+    why: 'No. The database checks the user’s role before it returns a record. Hiding a field on screen would still send the data to the browser.',
+    cost: 'I reproduce issues with fictional trips because I can’t open her private records.',
   },
   {
-    title: 'Test against a slow database',
-    why: 'One check passed every test, then came up empty on the real desk because it looked for a save that hadn’t come back yet. Its tests now run on a stand-in database that answers late.',
-    cost: 'The stand-in is one more thing to keep in step with the real one.',
+    title: 'What would I change next?',
+    why: 'I started with one file so I could try a new design each week and roll it back in one step. There was no bundler to maintain.',
+    cost: 'At 21,000 lines, it’s getting hard to navigate. I’d split the next version into modules.',
   },
 ] as const;
 ---
-<section class="tech" id="under-the-hood" aria-labelledby="tech-heading">
+<div class="tech">
   <div class="intro">
-    <h2 id="tech-heading">Under the hood</h2>
-    <p>This part is for the engineers. Here’s the stack, what happens to one request, and the calls I made along the way.</p>
+    <h2>What does Claude actually see?</h2>
+    <p>Claude needs to know about the stairs. Here’s what the browser takes out of a sample email before asking Claude for help.</p>
   </div>
-
-  <h3 class="display">Tech stack</h3>
-  <dl class="stack">
-    {stack.map(([label, tools, note]) => (
-      <div>
-        <dt>{label}</dt>
-        <dd class="tools">{tools.map(tool => <span>{tool}</span>)}</dd>
-        <dd>{note}</dd>
-      </div>
-    ))}
-  </dl>
-
-  <h3 class="display">One request, start to finish</h3>
   <ol class="request">
     <li>
       <span class="zone">In the browser</span>
-      <h4>Deana pastes an email</h4>
+      <h3>The original email</h3>
       <p class="code">Hi, it’s <mark>Mira Rossi</mark>. Six of us want a sea view. Is there a step-free route? <mark>mira@example.com</mark></p>
     </li>
     <li>
       <span class="zone">In the browser</span>
-      <h4>Private details come out</h4>
+      <h3>What Claude sees</h3>
       <p class="code">Hi, it’s <mark>{'{client}'}</mark>. Six of us want a sea view. Is there a step-free route? <mark>[email left out]</mark></p>
     </li>
     <li class="claude">
       <span class="zone"><Icon name="spark" size={16}/>Claude</span>
-      <h4>Claude returns JSON</h4>
+      <h3>The JSON response</h3>
       <pre class="code">{`{
   "guests": 6,
   "wants": ["sea view"],
@@ -77,73 +64,86 @@ const decisions = [
     </li>
     <li>
       <span class="zone">In the browser</span>
-      <h4>Checked, then reviewed</h4>
+      <h3>For Deana to review</h3>
       <p class="code"><mark>Mira</mark>’s group of six wants a sea view. Ask the hotel about a step-free route.</p>
     </li>
   </ol>
-  <p class="note">Simplified sample. A card or passport number in the text stops the request before it leaves the page. Masking can’t see inside a picture, so a scanned quote waits for Deana’s OK before Claude reads it.</p>
-
-  <h3 class="display">Decisions and trade-offs</h3>
-  <div class="decisions">
-    {decisions.map(({ title, why, cost }) => (
-      <div>
-        <h4>{title}</h4>
-        <p>{why}</p>
-        <p class="cost"><b>Trade-off</b>{cost}</p>
-      </div>
-    ))}
+  <p class="note"><Icon name="shield" size={20}/> <span>A card or passport number in the text stops the request. Text masking can’t read a photo, so a scan waits for Deana’s approval.</span></p>
+  <div class="notes">
+    <div class="decisions">
+      <h3 class="display">Engineering decisions</h3>
+      {decisions.map(({ title, why, cost }) => (
+        <details>
+          <summary>{title}<Icon name="plus" size={18}/></summary>
+          <p>{why}</p>
+          <p>{cost}</p>
+        </details>
+      ))}
+    </div>
+    <div class="stack">
+      <h3 class="display">Tech stack</h3>
+      {stack.map(([label,tools,note]) => (
+        <details>
+          <summary><span>{label}</span><span class="tools">{tools}</span><Icon name="plus" size={18}/></summary>
+          <p>{note}</p>
+        </details>
+      ))}
+    </div>
   </div>
-  <p class="credit">I set the requirements, make these calls and approve every release. I use Claude to write and test the code.</p>
-</section>
+  <p class="credit">I set the requirements, design the workflow and approve each release. I use Claude to write and test the code.</p>
+</div>
 <style>
-  .tech { margin-block: var(--section); }
-  .intro { display: grid; grid-template-columns: 1fr 1.5fr; gap: 14px 6%; align-items: end; }
-  h2 { font-size: clamp(32px, 3.3vw, 52px); }
-  p, dd { color: var(--body); text-wrap: pretty; }
-  h3 { font-size: clamp(24px, 2vw, 30px); line-height: 1.15; margin: clamp(40px, 4.2vw, 62px) 0 20px; }
-  h4 { margin: 0; font: 650 18.5px/1.25 var(--display); letter-spacing: -.03em; color: var(--ink); text-wrap: balance; }
-
-  dl, dd { margin: 0; }
-  .stack > div { display: grid; grid-template-columns: 170px 1fr 1.25fr; gap: 6px 36px; align-items: baseline; border-top: 1px solid var(--line); padding-block: 17px; }
-  .stack > div:first-child { border-color: var(--line-strong); }
-  .stack > div:last-child { border-bottom: 1px solid var(--line); }
-  dt { font: 650 18.5px/1.3 var(--display); letter-spacing: -.03em; color: var(--ink); }
-  dd { font-size: 16px; line-height: 1.55; }
-  .tools { display: flex; flex-wrap: wrap; gap: 2px 18px; color: var(--teal); font-weight: 650; }
-
+  .intro { display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: 14px 6%; margin-bottom: var(--desk-section-gap); }
+  h2 { font-size: clamp(28px,2.55vw,38px); line-height: 1.19; }
+  p { color: var(--body); line-height: var(--desk-leading); text-wrap: pretty; }
   .request {
-    list-style: none; margin: 0; padding: clamp(14px, 1.6vw, 22px); border-radius: 22px; background: #07383e; border: 1px solid transparent;
+    list-style: none; margin: 0; padding: clamp(10px, 1.2vw, 18px); border-radius: 22px; background: #07383e; border: 1px solid transparent;
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; color: #fffcf5;
   }
   :global([data-theme="night"]) .request { background: #0c1d34; border-color: var(--line-strong); }
-  .request li { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; align-items: start; padding: clamp(14px, 1.4vw, 20px); border-radius: 14px; }
+  .request li { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; align-items: start; padding: clamp(12px, 1.2vw, 18px); border-radius: 14px; }
   .request .claude { background: #ffffff17; }
   .zone { display: flex; align-items: center; gap: 7px; min-height: 22px; font-size: 14px; font-weight: 620; color: #a9d6cf; }
   .claude .zone { color: #f5c874; }
-  .request h4 { color: #fffcf5; margin: 4px 0 14px; }
+  .request h3 { color: #fffcf5; margin: 5px 0 12px; font: 650 19px/1.2 var(--display); letter-spacing: -.03em; }
   .code { margin: 0; font: 400 13.5px/1.7 var(--mono); color: #d5e4e1; white-space: pre-wrap; overflow-wrap: anywhere; }
   .code mark { background: #f5c87429; color: #f5c874; border-radius: 4px; padding: 1px 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-  .note { font-size: 15px; line-height: 1.55; color: var(--muted); margin-top: 16px; max-width: 78ch; }
-
-  .decisions > div { display: grid; grid-template-columns: 1fr 1.6fr 1.15fr; gap: 10px 36px; border-top: 1px solid var(--line); padding-block: 22px; }
-  .decisions > div:first-child { border-color: var(--line-strong); }
-  .decisions p { font-size: 16px; line-height: 1.55; }
-  .cost b { display: block; font-size: 14px; line-height: 1.55; font-weight: 650; color: var(--crimson); }
-  .decisions > div > p:nth-child(2) { padding-top: 1px; }
-  .credit { border-top: 1px solid var(--line); padding-top: 20px; font-size: 15.5px; color: var(--muted); }
-
-  @media (max-width: 1040px) {
-    .request { grid-template-columns: 1fr 1fr; gap: 10px; }
-    .decisions > div { grid-template-columns: 1fr 1.6fr; }
-    .cost { grid-column: 2; }
-    .stack > div { grid-template-columns: 150px 1fr; }
-    .stack dd:last-child { grid-column: 2; }
+  .note { display: flex; align-items: start; gap: 10px; font-size: 15px; color: var(--muted); margin-top: 20px; }
+  .note :global(svg) { color: var(--teal); margin-top: 2px; }
+  .notes { display: grid; grid-template-columns: 1fr 1.1fr; gap: 32px 6%; margin-block: var(--desk-section-gap) 26px; }
+  .display { font-size: clamp(23px,1.9vw,28px); margin-bottom: 18px; }
+  details { border-top: 1px solid var(--line); }
+  details:first-of-type { border-color: var(--line-strong); }
+  details:last-child { border-bottom: 1px solid var(--line); }
+  summary { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; align-items: center; cursor: pointer; min-height: 58px; padding: 14px 0; list-style: none; font-size: 17px; font-weight: 640; line-height: 1.35; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover,details[open] summary { color: var(--teal); }
+  summary :global(svg) { color: var(--teal); transition: transform .2s; }
+  details[open] summary :global(svg) { transform: rotate(45deg); }
+  details p { margin: 0 6px 14px 0; font-size: 16px; }
+  details p:last-child { margin-bottom: 22px; }
+  .stack summary { grid-template-columns: 5.2em 1fr auto; }
+  .tools { font-weight: 540; color: var(--teal); font-size: 15px; }
+  .credit { color: var(--muted); font-size: 15px; }
+  @media (max-width: 1080px) {
+    .request { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stack summary { grid-template-columns: 1fr auto; }
+    .stack summary :global(svg) { grid-column: 2; grid-row: 1 / 3; }
   }
-  @media (max-width: 760px) {
-    .intro { grid-template-columns: 1fr; }
-    .request { grid-template-columns: 1fr; }
-    .request h4 { margin-bottom: 10px; }
-    .decisions > div, .stack > div { grid-template-columns: 1fr; }
-    .cost, .stack dd:last-child { grid-column: 1; }
+  @media (max-width: 800px) {
+    .intro, .notes { grid-template-columns: 1fr; }
+    .intro h2 { text-wrap: pretty; }
+  }
+  @media (max-width: 600px) {
+    .request { grid-template-columns: 1fr; gap: 4px; border-radius: 14px; }
+    .request li { padding: 12px; }
+    .request h3 { margin: 0 0 7px; font-size: 18px; }
+    .code { line-height: 1.6; }
+    .zone { font-size: 13px; }
+    summary { font-size: 16px; }
+  }
+  @media print {
+    details::details-content { content-visibility: visible; }
+    summary :global(svg) { display:none; }
   }
 </style>
